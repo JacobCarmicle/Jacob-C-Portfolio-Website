@@ -1,137 +1,84 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
-import { projects } from '../../data/projects'
 import { notFound } from 'next/navigation'
+import { projects } from '../../data/projects'
 import ImageSlideshow from '../../components/ImageSlideshow'
+import PhoneGallery from '../../components/PhoneGallery'
 
-export default function ProjectDetailPage({ params }: { params: { slug: string } }) {
-  const project = projects.find(p => p.slug === params.slug)
+type Props = { params: { slug: string } }
 
-  if (!project) {
-    notFound()
-  }
+export function generateStaticParams() {
+  return projects.map((p) => ({ slug: p.slug }))
+}
 
-  // Get images array - prefer imageUrls, fallback to imageUrl as single-item array
+export function generateMetadata({ params }: Props): Metadata {
+  const project = projects.find((p) => p.slug === params.slug)
+  return project ? { title: project.title, description: project.description } : {}
+}
+
+const categoryLabel: Record<string, string> = {
+  web: 'Web',
+  mobile: 'Mobile',
+  api: 'API',
+  desktop: 'Desktop',
+  other: 'Systems',
+}
+
+export default function ProjectDetailPage({ params }: Props) {
+  const project = projects.find((p) => p.slug === params.slug)
+  if (!project) notFound()
+
   const images = project.imageUrls || (project.imageUrl ? [project.imageUrl] : [])
 
   return (
-    <div className="min-h-screen bg-[#1a1a2e] relative">
-      {/* Scanlines effect */}
-      <div className="scanlines"></div>
+    <article className="container-page max-w-3xl pt-12">
+      <Link href="/projects" className="text-sm text-muted hover:text-fg">
+        ← All projects
+      </Link>
 
-      {/* Navigation */}
-      <nav className="pixel-border bg-[#0f0f1e] m-4">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <Link href="/projects" className="text-lg text-[#00d2ff] pixel-text">
-              ◄ BACK TO ARCADE
-            </Link>
-            <div className="text-sm text-[#6c5ce7]">
-              GAME DETAILS
-            </div>
+      <header className="mt-6">
+        <p className="eyebrow">{categoryLabel[project.category] ?? project.category}</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{project.title}</h1>
+        <p className="mt-4 text-lg leading-relaxed text-muted">{project.description}</p>
+        {(project.liveUrl || project.githubUrl) && (
+          <div className="mt-6 flex flex-wrap gap-3">
+            {project.liveUrl && (
+              <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">
+                Visit site
+              </a>
+            )}
+            {project.githubUrl && (
+              <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="btn-secondary">
+                View code
+              </a>
+            )}
           </div>
+        )}
+      </header>
+
+      {images.length > 0 && (
+        <div className="mt-10">
+          {project.category === 'mobile' ? (
+            <PhoneGallery images={images} title={project.title} />
+          ) : (
+            <ImageSlideshow images={images} title={project.title} />
+          )}
         </div>
-      </nav>
+      )}
 
-      {/* Game Screen */}
-      <section className="py-12 px-4">
-        <div className="max-w-4xl mx-auto">
-          {/* Arcade Screen */}
-          <div className="pixel-border bg-[#0f0f1e] mb-8">
-            <div className="bg-gradient-to-b from-[#2d2d44] to-[#1a1a2e] p-8 md:p-12">
-              <div className="text-center mb-8">
-                <h1 className="pixel-text text-2xl md:text-4xl mb-4 text-[#00d2ff]">
-                  {project.title.toUpperCase()}
-                </h1>
-                {project.featured && (
-                  <span className="inline-block px-3 py-1 bg-[#ffd93d] text-[#0f0f1e] text-xs mb-4">
-                    FEATURED GAME
-                  </span>
-                )}
-              </div>
+      <section className="mt-10">
+        <h2 className="text-lg font-semibold tracking-tight">Overview</h2>
+        <p className="mt-3 leading-relaxed text-fg/85">{project.longDescription}</p>
+      </section>
 
-              {/* Game Display Area - Slideshow or Single Image */}
-              <div className="mb-8">
-                {images.length > 0 ? (
-                  <ImageSlideshow images={images} title={project.title} />
-                ) : (
-                  <div className="bg-[#0f0f1e] border-4 border-[#4a4a6a] h-64 flex items-center justify-center relative overflow-hidden">
-                    <div className="absolute inset-0 bg-gradient-to-br from-[#6c5ce7]/20 to-[#00d2ff]/20"></div>
-                    <div className="relative z-10 text-center">
-                      <div className="text-6xl mb-4">🕹️</div>
-                      <div className="text-xs text-[#4a4a6a]">GAME PREVIEW</div>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Game Info */}
-              <div className="space-y-6">
-                <div>
-                  <h2 className="text-sm text-[#ffd93d] mb-3">GAME DESCRIPTION</h2>
-                  <p className="text-xs text-[#6c5ce7] leading-relaxed">
-                    {project.longDescription}
-                  </p>
-                </div>
-
-                <div>
-                  <h2 className="text-sm text-[#ffd93d] mb-3">TECHNOLOGIES</h2>
-                  <div className="flex flex-wrap gap-2">
-                    {project.technologies.map((tech) => (
-                      <span
-                        key={tech}
-                        className="px-3 py-1 bg-[#4a4a6a] text-[#00d2ff] text-[8px] border border-[#6c5ce7]"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Action Buttons */}
-                <div className="flex flex-wrap gap-4 pt-4">
-                  {project.liveUrl && (
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="arcade-button"
-                    >
-                      PLAY NOW
-                    </a>
-                  )}
-                  {project.githubUrl && (
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="arcade-button bg-[#2d2d44]"
-                    >
-                      VIEW CODE
-                    </a>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* High Scores / Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="pixel-border bg-[#0f0f1e] p-4 text-center">
-              <div className="text-xs text-[#4a4a6a] mb-2">CATEGORY</div>
-              <div className="text-sm text-[#6c5ce7]">{project.category.toUpperCase()}</div>
-            </div>
-            <div className="pixel-border bg-[#0f0f1e] p-4 text-center">
-              <div className="text-xs text-[#4a4a6a] mb-2">TECH STACK</div>
-              <div className="text-sm text-[#00d2ff]">{project.technologies.length} TECHNOLOGIES</div>
-            </div>
-            <div className="pixel-border bg-[#0f0f1e] p-4 text-center">
-              <div className="text-xs text-[#4a4a6a] mb-2">STATUS</div>
-              <div className="text-sm text-[#6bcf7f]">✓ COMPLETE</div>
-            </div>
-          </div>
+      <section className="mt-10">
+        <h2 className="text-lg font-semibold tracking-tight">Built with</h2>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {project.technologies.map((tech) => (
+            <span key={tech} className="tag text-sm">{tech}</span>
+          ))}
         </div>
       </section>
-    </div>
+    </article>
   )
 }
-

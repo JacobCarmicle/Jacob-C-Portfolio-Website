@@ -1,120 +1,38 @@
-'use client'
-
 import Link from 'next/link'
-import { useState } from 'react'
+import { projects } from './data/projects'
+import { profile } from './data/profile'
+import ProjectCard from './components/ProjectCard'
 
 export default function Home() {
-  const [selectedOption, setSelectedOption] = useState(0)
-  const menuOptions = [
-    { label: 'START GAME', href: '/projects' },
-    { label: 'ACHIEVEMENTS', href: '/achievements' },
-    { label: 'ABOUT', href: '/about' },
-  ]
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowDown') {
-      setSelectedOption((prev) => (prev + 1) % menuOptions.length)
-    } else if (e.key === 'ArrowUp') {
-      setSelectedOption((prev) => (prev - 1 + menuOptions.length) % menuOptions.length)
-    } else if (e.key === 'Enter') {
-      window.location.href = menuOptions[selectedOption].href
-    }
-  }
+  const featured = projects.filter((p) => p.featured)
 
   return (
-    <div 
-      className="min-h-screen bg-[#1a1a2e] relative overflow-hidden"
-      onKeyDown={handleKeyDown}
-      tabIndex={0}
-    >
-      {/* Scanlines effect */}
-      <div className="scanlines"></div>
-
-      {/* Pixel grid background */}
-      <div 
-        className="absolute inset-0 opacity-10"
-        style={{
-          backgroundImage: `
-            linear-gradient(rgba(108, 92, 231, 0.1) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(108, 92, 231, 0.1) 1px, transparent 1px)
-          `,
-          backgroundSize: '20px 20px'
-        }}
-      />
-
-      {/* Main Menu */}
-      <div className="min-h-screen flex flex-col items-center justify-center px-4 relative z-10">
-        {/* Title */}
-        <div className="mb-16 text-center">
-          <h1 className="pixel-text text-4xl md:text-6xl mb-4 text-[#00d2ff]">
-            JACOB C
-          </h1>
-          <p className="text-xs md:text-sm text-[#6c5ce7] mb-2">
-            DEVELOPER & SOFTWARE ENGINEER
-          </p>
-          <div className="flex justify-center gap-2">
-            <span className="text-[#ff6b9d]">●</span>
-            <span className="text-[#6bcf7f]">●</span>
-            <span className="text-[#ffd93d]">●</span>
-          </div>
+    <>
+      <section className="container-page pb-16 pt-20 sm:pt-28">
+        <p className="eyebrow">{profile.title}</p>
+        <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
+          Hi, I&apos;m {profile.name.split(' ')[0]}.
+        </h1>
+        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{profile.intro}</p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link href="/projects" className="btn-primary">View projects</Link>
+          <a href={`mailto:${profile.email}`} className="btn-secondary">Get in touch</a>
         </div>
+      </section>
 
-        {/* Start Game Menu */}
-        <div className="pixel-border bg-[#0f0f1e] p-8 md:p-12 min-w-[300px] md:min-w-[400px]">
-          <h2 className="text-center text-lg md:text-xl mb-8 text-[#ffd93d]">
-            SELECT OPTION
-          </h2>
-          
-          <div className="space-y-4">
-            {menuOptions.map((option, index) => (
-              <Link
-                key={index}
-                href={option.href}
-                className={`block arcade-button text-center ${
-                  selectedOption === index 
-                    ? 'bg-[#6c5ce7] border-[#00d2ff]' 
-                    : 'bg-[#2d2d44]'
-                }`}
-                onMouseEnter={() => setSelectedOption(index)}
-              >
-                {option.label}
-                {selectedOption === index && (
-                  <span className="ml-2 text-[#ffd93d]">◄</span>
-                )}
-              </Link>
-            ))}
-          </div>
-
-          <div className="mt-8 text-center text-xs text-[#4a4a6a]">
-            <p>USE ↑↓ OR MOUSE TO SELECT</p>
-            <p className="mt-2">PRESS ENTER OR CLICK</p>
-          </div>
+      <section className="container-page">
+        <div className="mb-6 flex items-baseline justify-between">
+          <h2 className="text-xl font-semibold tracking-tight">Featured work</h2>
+          <Link href="/projects" className="text-sm text-muted hover:text-fg">
+            All projects →
+          </Link>
         </div>
-
-        {/* Footer Info */}
-        <div className="mt-12 text-center text-xs text-[#4a4a6a]">
-          <p>© 2024 JACOB C. ALL RIGHTS RESERVED.</p>
-          <div className="mt-4 flex justify-center gap-6">
-            <a 
-              href="https://github.com/JacobCarmicle" 
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-[#00d2ff] transition-colors"
-            >
-              GITHUB
-            </a>
-            <a 
-              href="https://www.linkedin.com/in/jacob-carmicle-79b644260" 
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-[#00d2ff] transition-colors"
-            >
-              LINKEDIN
-            </a>
-          </div>
+        <div className="grid gap-5 sm:grid-cols-2">
+          {featured.map((project) => (
+            <ProjectCard key={project.id} project={project} />
+          ))}
         </div>
-      </div>
-    </div>
+      </section>
+    </>
   )
 }
-
